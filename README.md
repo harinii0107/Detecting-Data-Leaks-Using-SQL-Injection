@@ -1,6 +1,6 @@
 # SQL Injection Detection System
 
-Blocks common SQL injection patterns and logs attempts. Built for the CodeAlpha internship.
+Blocks common SQL injection patterns and logs attempts.
 
 **Live demo:** https://codealpha-rokt.onrender.com/
 
