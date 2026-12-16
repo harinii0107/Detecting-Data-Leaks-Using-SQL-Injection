@@ -19,8 +19,8 @@ Node.js, Express, PostgreSQL (Supabase)
 ## Run locally
 
 ```bash
-git clone https://github.com/harinii0107/CodeAlpha_DetectingDataLeaksUsingSQLInjection.git
-cd CodeAlpha_DetectingDataLeaksUsingSQLInjection
+git clone https://github.com/harinii0107/Detecting-Data-Leaks-Using-SQL-Injection.git
+cd Detecting-Data-Leaks-Using-SQL-Injection
 npm install
 cp .env.example .env   # fill in every value
 npm start
