@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const CryptoJS = require('crypto-js');
+const bcrypt = require('bcryptjs');
 const pool = require('../db/database');
 require('dotenv').config();
 
@@ -22,9 +23,9 @@ router.post('/register', async (req, res) => {
   try {
     await pool.query(
       'INSERT INTO users (username, encrypted_password, encrypted_email) VALUES ($1, $2, $3)',
-      [username, encrypt(password), encrypt(email)]
+      [username, await bcrypt.hash(password, 10), encrypt(email)]
     );
-    res.json({ success: true, message: 'User registered with AES-256 encryption.' });
+    res.json({ success: true, message: 'User registered. Password hashed, email encrypted.' });
   } catch (err) {
     if (err.code === '23505')
       return res.status(409).json({ error: 'Username already exists.' });
@@ -41,7 +42,7 @@ router.post('/login', async (req, res) => {
       return res.status(404).json({ error: 'User not found.' });
 
     const user = result.rows[0];
-    if (decrypt(user.encrypted_password) !== password)
+    if (!(await bcrypt.compare(String(password), user.encrypted_password)))
       return res.status(401).json({ error: 'Invalid credentials.' });
 
     res.json({

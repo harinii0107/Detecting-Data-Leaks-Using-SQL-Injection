@@ -1,4 +1,3 @@
-const db = require('../db/database');
 const pool = require('../db/database');
 
 // Patterns that indicate SQL injection attempts
@@ -31,6 +30,15 @@ function scanObject(obj) {
   return { detected: false };
 }
 
+// A logging failure must not crash the server
+async function logAccess(sql, values) {
+  try {
+    await pool.query(sql, values);
+  } catch (err) {
+    console.error('Access log failed:', err.message);
+  }
+}
+
 module.exports = async function sqlGuard(req, res, next) {
   const sources = [req.body, req.query, req.params];
   const ip = req.ip || req.connection.remoteAddress;
@@ -39,7 +47,7 @@ module.exports = async function sqlGuard(req, res, next) {
     const result = scanObject(source || {});
     if (result.detected) {
       // Log the threat to database
-      await pool.query(
+      await logAccess(
   'INSERT INTO access_log (ip, endpoint, threat_detected, blocked) VALUES ($1, $2, $3, $4)',
   [ip, req.path, `SQL injection in field: ${result.field}`, 1]
     );
@@ -53,7 +61,7 @@ module.exports = async function sqlGuard(req, res, next) {
   }
 
   // Log clean request
-  await pool.query(
+  await logAccess(
   'INSERT INTO access_log (ip, endpoint, threat_detected, blocked) VALUES ($1, $2, $3, $4)',
   [ip, req.path, 'none', 0]
   );

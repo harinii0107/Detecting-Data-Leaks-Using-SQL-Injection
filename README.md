@@ -1,39 +1,31 @@
-#  Detecting Data Leaks Using SQL Injection
-### CodeAlpha Internship Project
+# SQL Injection Detection System
 
-A cloud-based security system that detects and prevents SQL injection attacks with double-layer protection and AES-256 encryption.
+Blocks common SQL injection patterns and logs attempts. Built for the CodeAlpha internship.
 
+**Live demo:** https://codealpha-rokt.onrender.com/
 
-##  Live Demo
-🔗 https://codealpha-rokt.onrender.com/
-> *(Replace this link with your Render deployment URL)*
+## Features
 
----
+- Pattern-based request screening
+- Parameterised database queries
+- bcrypt password hashing and AES-encrypted email
+- Admin logs protected by a secret code
+- Rate limiting and security headers
 
-### How to Test the System
+## Tech stack
 
-### Layer 1 — SQL Injection Detection (No login needed)
-1. Open the live site
-2. Go to **"Test SQL Injection Attacks"** section
-3. Click any attack button: `Classic OR`, `Comment`, `DROP TABLE`, or `UNION`
-4. Click **"FIRE ATTACK"**
-5. ✅ You will see: `SQL injection attempt detected and blocked`
+Node.js, Express, PostgreSQL (Supabase)
 
-### Register a User (AES-256 Encrypted)
-1. Fill in Username, Password, Email in the **Register** card
-2. Click **"REGISTER"**
-3. ✅ Password is stored encrypted in the cloud database (never plain text)
+## Run locally
 
-Login
-1. Enter the same Username and Password in the **Login** card
-2. Click **"LOGIN"**
-3. ✅ Successful login returns decrypted user info
+```bash
+git clone https://github.com/harinii0107/CodeAlpha_DetectingDataLeaksUsingSQLInjection.git
+cd CodeAlpha_DetectingDataLeaksUsingSQLInjection
+npm install
+cp .env.example .env   # fill in every value
+npm start
+```
 
-Layer 2 — Admin Access (Capability Code Gate)
-1. Go to the **"Admin Access"** card (right side)
-2. Enter the capability code :Harini@2026
-3. Click **"VIEW THREAT LOG"** → See all blocked SQL injection attempts
-4. Click **"VIEW ALL USERS"** → See all registered users
-5. ✅ Without this code, access is completely denied
+## Limitations
 
-
+- Pattern matching can be bypassed and can flag harmless text. Parameterised queries are the real protection.

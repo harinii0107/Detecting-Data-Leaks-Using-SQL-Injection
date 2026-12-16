@@ -12,10 +12,13 @@ module.exports = function capabilityCheck(req, res, next) {
     });
   }
 
-  // Constant-time comparison to prevent timing attacks
   const expected = process.env.CAPABILITY_SECRET;
+  if (!expected) return res.status(503).json({ error: 'Admin access is not configured.' });
+
+  // Constant-time comparison to prevent timing attacks
   const valid =
-    capCode.length === expected.length &&
+    typeof capCode === 'string' &&
+    Buffer.byteLength(capCode) === Buffer.byteLength(expected) &&
     crypto.timingSafeEqual(Buffer.from(capCode), Buffer.from(expected));
 
   if (!valid) {
