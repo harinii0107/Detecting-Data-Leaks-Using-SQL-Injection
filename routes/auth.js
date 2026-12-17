@@ -16,8 +16,8 @@ function decrypt(ciphertext) {
 
 // REGISTER
 router.post('/register', async (req, res) => {
-  const { username, password, email } = req.body;
-  if (!username || !password || !email)
+  const { username, password, email } = req.body || {};
+  if (![username, password, email].every(v => typeof v === 'string' && v.trim()))
     return res.status(400).json({ error: 'All fields required.' });
 
   try {
@@ -35,11 +35,14 @@ router.post('/register', async (req, res) => {
 
 // LOGIN
 router.post('/login', async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password } = req.body || {};
+  if (![username, password].every(v => typeof v === 'string' && v))
+    return res.status(400).json({ error: 'Username and password required.' });
+
   try {
     const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
     if (result.rows.length === 0)
-      return res.status(404).json({ error: 'User not found.' });
+      return res.status(401).json({ error: 'Invalid credentials.' });
 
     const user = result.rows[0];
     if (!(await bcrypt.compare(String(password), user.encrypted_password)))
